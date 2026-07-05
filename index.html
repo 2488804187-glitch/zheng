@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>myscreamo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #cc0000;
+    --red-glow: #ff1a1a;
+    --red-dark: #8b0000;
+    --black: #050505;
+    --black-card: #0d0d0d;
+    --gray: #999;
+    --white: #eee;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--black);
+    color: var(--white);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ====== HERO ====== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #1a0000 0%, var(--black) 70%);
+    z-index: 0;
+  }
+
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--red);
+    text-transform: lowercase;
+    text-shadow: 0 0 40px rgba(204,0,0,0.5);
+    animation: flickerIn 1.5s ease-out;
+  }
+
+  .hero-tagline {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: var(--gray);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    animation: fadeUp 2s ease-out 0.3s both;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    animation: bounce 2s infinite;
+  }
+
+  .hero-scroll svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--gray);
+  }
+
+  /* ====== BAND SECTION ====== */
+  .band-section {
+    min-height: 100vh;
+    padding: 6rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .band-section:nth-child(even) {
+    background: var(--black-card);
+  }
+
+  .band-card {
+    max-width: 1100px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .band-image-wrap {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 4px;
+    border: 1px solid #1a1a1a;
+    aspect-ratio: 16/10;
+  }
+
+  .band-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease, filter 0.4s ease;
+    background: #111;
+  }
+
+  .band-image-wrap:hover .band-image {
+    transform: scale(1.05);
+    filter: brightness(0.7) saturate(1.5);
+  }
+
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+  }
+
+  .play-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: rgba(204,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, background 0.3s ease;
+    box-shadow: 0 0 30px rgba(204,0,0,0.4);
+  }
+
+  .band-image-wrap:hover .play-btn {
+    transform: scale(1.1);
+    background: rgba(255,26,26,0.9);
+    box-shadow: 0 0 50px rgba(204,0,0,0.6);
+  }
+
+  .play-btn svg {
+    width: 28px;
+    height: 28px;
+    fill: white;
+    margin-left: 4px;
+  }
+
+  .play-text {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.7);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .band-image-wrap:hover .play-text {
+    opacity: 1;
+  }
+
+  .band-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .band-name {
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  .band-name em {
+    font-style: normal;
+    color: var(--red);
+  }
+
+  .band-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .band-tag {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--red-dark);
+    border-radius: 2px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--red-glow);
+    background: rgba(204,0,0,0.08);
+  }
+
+  .band-bio {
+    font-size: 0.95rem;
+    color: #aaa;
+    line-height: 1.8;
+  }
+
+  .band-discog {
+    font-size: 0.85rem;
+    color: #777;
+  }
+
+  .band-discog strong {
+    color: var(--gray);
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .band-social {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .band-social a {
+    color: var(--gray);
+    transition: color 0.3s ease, transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
+
+  .band-social a:hover {
+    color: var(--red-glow);
+    transform: translateY(-2px);
+  }
+
+  .band-social svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ====== MODAL / YouTube ====== */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-inner {
+    position: relative;
+    width: 90%;
+    max-width: 960px;
+    aspect-ratio: 16/9;
+  }
+
+  .modal-inner iframe {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #222;
+    border-radius: 4px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: -3rem;
+    right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    line-height: 1;
+    z-index: 1;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .modal-close:hover { opacity: 1; }
+
+  #fallbackLink:hover { background: #ff1a1a !important; }
+  #ytDirectLink:hover { color: #cc0000 !important; }
+
+  /* ====== FOOTER ====== */
+  .footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: #333;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ====== ANIMATIONS ====== */
+  @keyframes flickerIn {
+    0% { opacity: 0; text-shadow: 0 0 100px var(--red); }
+    50% { opacity: 0.6; text-shadow: 0 0 60px var(--red); }
+    100% { opacity: 1; text-shadow: 0 0 40px rgba(204,0,0,0.5); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 768px) {
+    .band-card {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .band-section {
+      padding: 4rem 1.5rem;
+      min-height: auto;
+    }
+
+    .band-name {
+      font-size: 2rem;
+    }
+
+    .play-btn {
+      width: 55px;
+      height: 55px;
+    }
+
+    .play-btn svg {
+      width: 22px;
+      height: 22px;
+      margin-left: 3px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== HERO ====== -->
+<section class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">myscreamo</h1>
+    <p class="hero-tagline">make screamo great again</p>
+  </div>
+  <div class="hero-scroll">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ====== BAND 1: IF I DIE FIRST ====== -->
+<section class="band-section">
+  <div class="band-card reveal">
+    <div class="band-image-wrap" onclick="openVideo('utAM7-LyHxk', 'If I Die First — Where Needles and Lovers Collide')">
+      <img class="band-image" src="https://img.youtube.com/vi/utAM7-LyHxk/maxresdefault.jpg" alt="If I Die First" loading="lazy" onerror="this.src='https://img.youtube.com/vi/utAM7-LyHxk/hqdefault.jpg'">
+      <div class="play-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+      <span class="play-text">click to play</span>
+    </div>
+    <div class="band-info">
+      <h2 class="band-name">If I <em>Die</em> First</h2>
+      <div class="band-tags">
+        <span class="band-tag">Post-Hardcore</span>
+        <span class="band-tag">Metalcore</span>
+        <span class="band-tag">Emo-Pop</span>
+      </div>
+      <p class="band-bio">
+        一支来自洛杉矶的跨界超级团体，由 emo rap 与 post-hardcore 场景的核心人物组成，包括 Lil Lotus、Zubin (of nothing,nowhere.)、Nedarb、Travis Richter (of From First to Last) 等人。他们将 2000 年代后硬核的尖锐躁动与 emo rap 的旋律感性融为一体，创造出令人耳目一新的独特声音。自 2020 年成立以来，凭借极具冲击力的视觉和音乐风格，迅速在 underground 场景中建立影响力。
+      </p>
+      <div class="band-discog">
+        <strong>代表作品</strong>
+        My Poison Arms EP (2020) — They Drew Blood EP (2021) — Swan Dive (2024)
+      </div>
+      <div class="band-social">
+        <a href="https://www.instagram.com/ifidiefirst" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg>
+          Instagram
+        </a>
+        <a href="https://twitter.com/ifidiefirstband" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+          Twitter
+        </a>
+        <a href="https://ifidiefirst.bandcamp.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+          Bandcamp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== BAND 2: STATIC DRESS ====== -->
+<section class="band-section">
+  <div class="band-card reveal">
+    <div class="band-image-wrap" onclick="openVideo('t7AIL1PGB4Y', 'Static Dress — ...hospice')">
+      <img class="band-image" src="https://img.youtube.com/vi/t7AIL1PGB4Y/maxresdefault.jpg" alt="Static Dress" loading="lazy" onerror="this.src='https://img.youtube.com/vi/t7AIL1PGB4Y/hqdefault.jpg'">
+      <div class="play-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+      <span class="play-text">click to play</span>
+    </div>
+    <div class="band-info">
+      <h2 class="band-name">Static <em>Dress</em></h2>
+      <div class="band-tags">
+        <span class="band-tag">Post-Hardcore</span>
+        <span class="band-tag">Alternative Rock</span>
+        <span class="band-tag">Metalcore</span>
+      </div>
+      <p class="band-bio">
+        来自英国利兹的五人后硬核乐队，由全才主唱 Olli Appleyard 领衔。最初只是 Olli 的一个创意实验——他清空了所有社交账号，发布单曲《clean.》，随即引爆网络。他们以 2000 年代 emo/post-hardcore 为根基，融入电子元素和极具辨识度的视觉美学，从鱼眼镜头到超现实色调，自导自演所有 MV，用极低的预算做出极高的质感。签约 Roadrunner Records 后，首张专辑《Rouge Carpet Disaster》被誉为英国后硬核场景最具突破性的声音。
+      </p>
+      <div class="band-discog">
+        <strong>代表作品</strong>
+        Rouge Carpet Disaster (2022) — Rouge Carpet Disaster (Redux) (2023) — clean. / safeword / crying
+      </div>
+      <div class="band-social">
+        <a href="https://www.instagram.com/staticdress" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg>
+          Instagram
+        </a>
+        <a href="https://twitter.com/staticdress" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+          Twitter
+        </a>
+        <a href="https://staticdress.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          Website
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== BAND 3: BURY ME WITH YOU ====== -->
+<section class="band-section">
+  <div class="band-card reveal">
+    <div class="band-image-wrap" onclick="openVideo('Gun1vcZcNmk', 'Bury Me With You — For All I Know (Live)')">
+      <img class="band-image" src="https://img.youtube.com/vi/Gun1vcZcNmk/maxresdefault.jpg" alt="Bury Me With You" loading="lazy" onerror="this.src='https://img.youtube.com/vi/Gun1vcZcNmk/hqdefault.jpg'">
+      <div class="play-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+      <span class="play-text">click to play</span>
+    </div>
+    <div class="band-info">
+      <h2 class="band-name">Bury Me <em>With You</em></h2>
+      <div class="band-tags">
+        <span class="band-tag">Alternative Rock</span>
+        <span class="band-tag">Screamo</span>
+        <span class="band-tag">Post-Hardcore</span>
+      </div>
+      <p class="band-bio">
+        来自加州圣地亚哥的 alternative rock / screamo 乐队，以原始的能量感和内省式的歌词迅速在场景中引发关注。他们的音乐将重型冲击力与旋律情感交织，在嘶吼与清嗓之间自如切换。首张专辑《Caskets For Two》(2025) 以爱与失去为主题，13 首歌曲构成一段关于破碎、挽回与绝望告别的完整叙事。如果你喜欢 2000 年代 screamo 的真诚，又渴望新鲜的声音，这支乐队不容错过。
+      </p>
+      <div class="band-discog">
+        <strong>代表作品</strong>
+        Caskets For Two (2025) — The Mirror Looking Back — My Beloved, My Despair — Taken For Granted
+      </div>
+      <div class="band-social">
+        <a href="https://www.instagram.com/burymewithyou" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg>
+          Instagram
+        </a>
+        <a href="https://burymewithyou.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          Website
+        </a>
+        <a href="https://burymewithyou.bandcamp.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+          Bandcamp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="footer">
+  myscreamo — make screamo great again
+</footer>
+
+<!-- ====== MODAL ====== -->
+<div class="modal" id="videoModal" onclick="closeVideo(event)">
+  <div class="modal-inner" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeVideo()">&times;</button>
+    <iframe id="youtubeFrame" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen onload="onIframeLoad()" onerror="onIframeError()"></iframe>
+    <div id="fallbackBox" style="display:none;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;background:#111;border:1px solid #333;border-radius:4px;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#cc0000" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <p style="color:#999;font-size:0.95rem;text-align:center;padding:0 2rem;">YouTube 嵌入受限，请点击下方链接前往 YouTube 观看</p>
+      <a id="fallbackLink" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:0.7rem 1.5rem;background:#cc0000;color:#fff;border-radius:2px;text-decoration:none;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;transition:background 0.3s;">在 YouTube 上观看</a>
+    </div>
+    <a id="ytDirectLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:0.5rem;color:#666;font-size:0.75rem;text-decoration:none;transition:color 0.3s;">在 YouTube 上打开 &rarr;</a>
+  </div>
+</div>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // YouTube modal
+  function openVideo(videoId, title) {
+    const modal = document.getElementById('videoModal');
+    const frame = document.getElementById('youtubeFrame');
+    const directLink = document.getElementById('ytDirectLink');
+    frame.src = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&enablejsapi=1`;
+    frame.title = title;
+    if (directLink) {
+      directLink.href = `https://www.youtube.com/watch?v=${videoId}`;
+      directLink.style.color = '#666';
+    }
+    hideFallback();
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function onIframeLoad() {
+    const frame = document.getElementById('youtubeFrame');
+    try {
+      const doc = frame.contentDocument || frame.contentWindow.document;
+      const errorBox = doc.querySelector('.yt-error-content');
+      if (errorBox) {
+        showFallback();
+      }
+    } catch(e) {}
+  }
+
+  function onIframeError() {
+    showFallback();
+  }
+
+  function showFallback() {
+    const frame = document.getElementById('youtubeFrame');
+    const fb = document.getElementById('fallbackBox');
+    const link = document.getElementById('fallbackLink');
+    const videoId = frame.src.split('/embed/')[1]?.split('?')[0];
+    if (!videoId || !fb) return;
+    frame.style.display = 'none';
+    fb.style.display = 'flex';
+    if (link) link.href = `https://www.youtube.com/watch?v=${videoId}`;
+  }
+
+  function hideFallback() {
+    const frame = document.getElementById('youtubeFrame');
+    const fb = document.getElementById('fallbackBox');
+    if (frame) frame.style.display = 'block';
+    if (fb) fb.style.display = 'none';
+  }
+
+  function closeVideo(e) {
+    if (e && e.target !== document.getElementById('videoModal')) return;
+    const modal = document.getElementById('videoModal');
+    const frame = document.getElementById('youtubeFrame');
+    modal.classList.remove('active');
+    frame.src = '';
+    hideFallback();
+    document.body.style.overflow = '';
+  }
+
+  // ESC to close
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeVideo();
+  });
+</script>
+
+</body>
+</html>
